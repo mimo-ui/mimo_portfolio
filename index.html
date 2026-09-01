@@ -244,16 +244,13 @@
       bottom: 0;
       left: 0;
       height: clamp(150px, 21vh, 230px);
-      background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.5) 58%, rgba(0,0,0,.9) 100%);
+      background: transparent;
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.38) 38%, #000 100%);
       -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.38) 38%, #000 100%);
-      opacity: 0;
       pointer-events: none;
-      transition: opacity .24s ease;
     }
-    html.has-more-content .frame-screen:after { opacity: 1; }
     .corner {
       position: absolute;
       width: 5px;
@@ -3260,7 +3257,6 @@
       .import-carousel-viewer-nav { width: 42px; height: 54px; }
       .last { grid-template-columns: 1fr; padding: 0 24px; }
       .last .block:last-child { grid-column: auto; }
-      .frame-screen:after { height: 120px; }
       .mimo-booking-module { margin-top: 75px; padding: 0 24px; }
       .mimo-booking-shell { display: block; }
       .mimo-booking-info { display: block; }
@@ -4940,7 +4936,6 @@
       setHeroVisibility(visibleHeroProgress);
       heroCoinsLayer.classList.toggle("is-hidden", visibleHeroProgress >= .98);
       root.style.setProperty("--footer-opacity", (1 - Math.min(1, window.scrollY / 180)).toFixed(3));
-      root.classList.toggle("has-more-content", window.scrollY < max - 8);
       activeLine.style.transform = `scaleY(${progress.toFixed(4)})`;
       scrollValue.textContent = progress.toFixed(3);
       const activeIndex = Math.min(progressMarks.length - 1, Math.floor(progress * progressMarks.length));
