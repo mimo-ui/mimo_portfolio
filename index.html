@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
-  <title data-i18n="meta.title">Mimo — Senior UI Designer · AI-augmented</title>
+  <title data-i18n="meta.title">UI Designer · AI-augmented</title>
   <style>
     :root {
       color-scheme: dark;
@@ -2754,6 +2754,7 @@
     }
     .mimo-loop span {
       flex: none;
+      padding-right: .18em;
       color: #fff;
       font-size: clamp(96px, 14vw, 230px);
       line-height: .9;
@@ -3287,7 +3288,6 @@
     <div class="loader-transition" id="loaderGrid"></div>
     <div class="loader-content" id="loaderContent">
       <span class="pixel-cat loader-logo" aria-hidden="true"></span>
-      <span class="loader-brand mono">MIMO</span>
       <div class="loadline"><div class="loading-bar" id="loadingBar"></div></div>
       <span class="loadpercent mono" id="loadPercent">0%</span>
     </div>
@@ -3313,8 +3313,7 @@
     <header class="header">
       <div class="logo-block">
         <a class="wordmark" href="#top" data-i18n-cursor="brand.cursor">
-          <span class="pixel-cat brand-image" role="img" aria-label="Mimo"></span>
-          <span class="brand mono">MIMO</span>
+          <span class="pixel-cat brand-image" role="img" aria-label="Cat logo"></span>
         </a>
         <button class="wave" id="soundToggle" type="button" aria-label="Disable interface sounds" aria-pressed="true" data-i18n-aria="sound.disableAria" data-i18n-cursor="sound.disableCursor">
           <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
@@ -3378,7 +3377,7 @@
   <div id="hero-content">
     <div class="hero-inner">
       <div class="logo-title">
-        <span class="pixel-cat hero-brand" role="img" aria-label="Mimo"></span>
+        <span class="pixel-cat hero-brand" role="img" aria-label="Cat logo"></span>
         <span class="hero-name mono" data-i18n="hero.eyebrow">UI DESIGNER</span>
         <h1 data-i18n="hero.heading">Clarity for complex products</h1>
       </div>
@@ -3582,12 +3581,12 @@
         <div class="mimo-booking-shell" id="mimoBookingShell">
           <section class="mimo-booking-info">
             <div class="mimo-booking-tech-header" aria-hidden="true">
-              <strong>MIMO</strong>
+              <span aria-hidden="true"></span>
               <span class="mimo-booking-status" data-booking-copy="status">Available</span>
               <div class="mimo-booking-coord"><span>Module 04</span><span>Interview / 2026</span></div>
             </div>
             <div class="mimo-booking-info-content">
-              <p class="mimo-booking-eyebrow">MIMO / INTERVIEW</p>
+              <p class="mimo-booking-eyebrow">INTERVIEW</p>
               <h3 class="mimo-booking-title" id="mimoBookingTitle" data-booking-copy="title">Book an interview or collaboration call</h3>
               <p class="mimo-booking-description" data-booking-copy="description1">Choose a convenient time for a 30-minute online interview.</p>
               <p class="mimo-booking-description" data-booking-copy="description2">We can discuss my projects, design decisions, and ways of working.</p>
@@ -3707,8 +3706,8 @@
       </section>
       <div class="vse reveal" aria-hidden="true">
         <div class="mimo-loop">
-          <div class="mimo-loop-group"><span>MIMO</span><span>MIMO</span><span>MIMO</span><span>MIMO</span></div>
-          <div class="mimo-loop-group"><span>MIMO</span><span>MIMO</span><span>MIMO</span><span>MIMO</span></div>
+          <div class="mimo-loop-group"><span>UI DESIGNER</span><span>UI DESIGNER</span><span>UI DESIGNER</span><span>UI DESIGNER</span></div>
+          <div class="mimo-loop-group"><span>UI DESIGNER</span><span>UI DESIGNER</span><span>UI DESIGNER</span><span>UI DESIGNER</span></div>
         </div>
       </div>
     </section>
@@ -3808,7 +3807,7 @@
 
     const I18N = {
       en: {
-        "meta.title": "Mimo — Senior UI Designer · AI-augmented",
+        "meta.title": "UI Designer · AI-augmented",
         "cursor.default": "VIEW",
         "fileWarning.before": "3D COINS NEED LOCAL SERVER PREVIEW. OPEN",
         "fileWarning.after": "INSTEAD OF FILE://",
@@ -3837,7 +3836,7 @@
         "nav.mail": "MAIL",
         "nav.mailCursor": "SEND MAIL",
         "download.label": "DOWNLOAD",
-        "download.aria": "Download Mimo resume and portfolio PDFs",
+        "download.aria": "Download resume and portfolio PDFs",
         "download.cursor": "DOWNLOAD PDF PACK",
         "language.toggle": "中",
         "language.aria": "Switch language to Chinese",
@@ -3851,13 +3850,13 @@
         "hero.eyebrow": "UI DESIGNER",
         "hero.heading": "Clarity for complex products",
         "hero.body": "7+ years in fintech UI, design systems, and AI-accelerated prototyping.",
-        "hero.flagshipAria": "View Mimo's OTC case",
+        "hero.flagshipAria": "View the OTC case",
         "hero.flagshipCursor": "VIEW OTC CASE",
         "hero.flagshipLabel": "OTC CASE",
-        "hero.resumeAria": "Open Mimo's bilingual resume",
+        "hero.resumeAria": "Open the bilingual resume",
         "hero.resumeCursor": "OPEN RESUME",
         "hero.resumeLabel": "RESUME",
-        "hero.contactAria": "Email Mimo",
+        "hero.contactAria": "Send an email",
         "hero.contactCursor": "SEND EMAIL",
         "hero.contactLabel": "CONTACT",
         "mmEntry.index": "Featured / Rena Labs",
@@ -3868,7 +3867,7 @@
         "mmEntry.modalTitle": "MM Dashboard",
         "mmEntry.closeAria": "Close Rena Labs MM Dashboard case",
         "mmEntry.frameAria": "Rena Labs MM Dashboard case study",
-        "telegram.aria": "Write to Mimo on Telegram",
+        "telegram.aria": "Write on Telegram",
         "telegram.cursor": "WRITE TO TELEGRAM",
         "telegram.label": "WRITE TO TELEGRAM",
         "spec.tag1": "senior UI",
@@ -3977,7 +3976,7 @@
         "projects.viewLabel": "View project"
       },
       zh: {
-        "meta.title": "Mimo — 高级 UI 设计师 · 兼顾 AI",
+        "meta.title": "UI 设计师 · 兼顾 AI",
         "cursor.default": "查看",
         "fileWarning.before": "3D COINS 需要通过本地服务器预览。打开",
         "fileWarning.after": "不要使用 FILE://",
@@ -4006,7 +4005,7 @@
         "nav.mail": "邮件",
         "nav.mailCursor": "发送邮件",
         "download.label": "下载",
-        "download.aria": "下载 Mimo 的简历和作品集 PDF",
+        "download.aria": "下载简历和作品集 PDF",
         "download.cursor": "下载 PDF 文件包",
         "language.toggle": "EN",
         "language.aria": "切换为英文",
@@ -4020,13 +4019,13 @@
         "hero.eyebrow": "UI DESIGNER",
         "hero.heading": "让复杂产品更清晰",
         "hero.body": "7+ 年金融 UI，专注设计系统与 AI 加速原型。",
-        "hero.flagshipAria": "查看 Mimo 的 OTC 案例",
+        "hero.flagshipAria": "查看 OTC 案例",
         "hero.flagshipCursor": "查看 OTC 案例",
         "hero.flagshipLabel": "OTC 案例",
-        "hero.resumeAria": "打开 Mimo 的双语简历",
+        "hero.resumeAria": "打开双语简历",
         "hero.resumeCursor": "打开简历",
         "hero.resumeLabel": "查看简历",
-        "hero.contactAria": "通过邮件联系 Mimo",
+        "hero.contactAria": "通过邮件联系",
         "hero.contactCursor": "发送邮件",
         "hero.contactLabel": "联系我",
         "mmEntry.index": "精选 / Rena Labs",
@@ -4037,7 +4036,7 @@
         "mmEntry.modalTitle": "MM Dashboard",
         "mmEntry.closeAria": "关闭 Rena Labs MM Dashboard 案例",
         "mmEntry.frameAria": "Rena Labs MM Dashboard 案例详情",
-        "telegram.aria": "通过 Telegram 联系 Mimo",
+        "telegram.aria": "通过 Telegram 联系",
         "telegram.cursor": "联系 TELEGRAM",
         "telegram.label": "联系 TELEGRAM",
         "spec.tag1": "高级 UI",
