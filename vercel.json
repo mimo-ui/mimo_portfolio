@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "destination": "https://mimo-ui.github.io/mimo_portfolio/",
+      "permanent": false
+    }
+  ]
+}
