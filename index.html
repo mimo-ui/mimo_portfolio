@@ -13,7 +13,7 @@
     <link rel="stylesheet" crossorigin href="/mimo_portfolio/assets/index-tbyraqge.css">
   </head>
   <body>
-    <script id="mimo-start">// Runs ahead of React and the offline film bundle, with no font or image requests.
+    <script id="mimo-start">// Inline in the visitor page and the offline export, ahead of the film data.
 ;(() => {
   const root=document.documentElement
   const params=new URLSearchParams(location.search)
@@ -22,292 +22,382 @@
      location.pathname==='/edit' || root.dataset.edit || root.dataset.film || root.dataset.jump ||
      performance.getEntriesByType('navigation')[0]?.type==='back_forward')return
 
-  const key='mimo.opening.seen.v2'
-  let brief=false
-  try{brief=!params.has('opening') && sessionStorage.getItem(key)==='1'}catch{}
-  const layer=document.createElement('div')
+  const key='mimo.opening.seen.v3'
+  let returning=false
+  try{returning=!params.has('opening')&&sessionStorage.getItem(key)==='1'}catch{}
+  if(!document.fonts?.load||!motion.addEventListener||!window.AbortController||
+     !document.createElement('canvas').getContext('2d'))return
+
+  const $=s=>document.querySelector(s)
+  const limit=x=>Math.max(0,Math.min(1,x))
+  const mix=(a,b,p)=>a+(b-a)*p
+  const step=(a,b,t)=>limit((t-a)/(b-a))
+  const soft=x=>x*x*(3-2*x)
+  const smooth=(a,b,t)=>soft(step(a,b,t))
+  const out=(a,b,t)=>1-(1-step(a,b,t))**3
+  const el=(name,cls,host)=>{const n=document.createElement(name);n.className=cls;host?.appendChild(n);return n}
+  const night=()=>root.dataset.theme==='dark'
+  const layer=el('div','',document.body)
   layer.id='mimo-opening'
   layer.setAttribute('aria-hidden','true')
-  layer.innerHTML=`
-    <style>
-      #mimo-opening{
-        position:fixed;inset:0;z-index:2147483646;overflow:hidden;
-        cursor:none;user-select:none;-webkit-user-select:none;
-        --paper:#f8f8f6;--ray:165,187,234
-      }
-      [data-theme=dark] #mimo-opening{--paper:#0c0c0d;--ray:151,177,237}
-      #mimo-opening .veil,#mimo-opening .halo{position:absolute;inset:0}
-      #mimo-opening .veil{background:var(--paper)}
-      #mimo-opening .halo{
-        background:radial-gradient(circle at var(--origin) 50%,
-          transparent var(--clear),rgba(var(--ray),.13) var(--rim),
-          rgba(255,255,255,.32) var(--shine),transparent var(--edge))
-      }
-      #mimo-opening canvas{position:absolute;top:50%;left:50%;translate:-50% -50%}
-      #mimo-opening .lens{width:80px;height:80px;filter:drop-shadow(0 2px 2px #0e173330)}
-      html:has(#mimo-opening) #portfolio .optic-glass,
-      html:has(#mimo-opening) #portfolio .optic-point{visibility:hidden}
-      html:has(#mimo-opening) #portfolio,html:has(#mimo-opening) #portfolio *{cursor:none!important}
-      html:has(#mimo-opening.to-dot) .opening .period{opacity:0}
-    </style>
-    <div class="veil"></div><div class="halo"></div>
-    <canvas class="mark"></canvas><canvas class="lens"></canvas>`
-  const find=s=>layer.querySelector(s)
-  const mark=find('.mark'),lens=find('.lens'),veil=find('.veil'),halo=find('.halo')
-  const ctx=mark.getContext('2d',{willReadFrequently:true})
-  const glass=lens.getContext('2d')
-  if(!ctx||!glass)return
-  const dark=root.dataset.theme==='dark'
-  const ink=dark?'#f6f6f3':'#111114'
-  const clamp=x=>Math.min(1,Math.max(0,x))
-  const mix=(a,b,t)=>a+(b-a)*t
-  function ease(t,a,b){
-    const x=clamp((t-a)/(b-a))
-    return x*x*(3-2*x)
-  }
+  const style=el('style','',layer)
+  style.textContent=`
+    #mimo-opening{position:fixed;inset:0;overflow:hidden;z-index:2147483646;isolation:isolate;
+      background:var(--paper,#f8f8f6);user-select:none;-webkit-user-select:none;cursor:default}
+    [data-theme=dark] #mimo-opening{background:var(--paper,#0c0c0d)}
+    #mimo-opening .mi-surface{pointer-events:none}
+    #mimo-opening .mi-surface,#mimo-opening .mi-ambient{position:absolute;inset:0}
+    #mimo-opening .mi-transition{position:absolute;inset:0;isolation:isolate}
+    #mimo-opening .mi-salutation{mix-blend-mode:plus-lighter}
+    #mimo-opening .mi-name{position:absolute;left:50%;isolation:isolate;will-change:transform,opacity}
+    #mimo-opening .mi-name canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+    #mimo-opening .mi-count{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;font:500 clamp(13px,1.17vw,18px)/1.1 Montserrat;letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:#575757}
+    #mimo-opening .mi-count span+span{margin-left:.065em}
+    [data-theme=dark] #mimo-opening .mi-count{color:#aaa}
+    #mimo-opening .mi-salutation{display:block;pointer-events:none;text-align:left;will-change:transform,opacity}
+    [data-mimo-intro] #portfolio .optic{visibility:hidden}
+    [data-mimo-intro] #portfolio .hello{opacity:0}
+    [data-mimo-intro] #portfolio .hello span{animation-play-state:paused}
+    [data-mimo-intro] #work .work-cover{opacity:1!important;transition:none!important}
+    [data-mimo-intro] #work .panel{pointer-events:none;transition:none!important}
+    @media(min-width:741px){[data-mimo-intro] #work .panel{flex-grow:1!important}}
+  `
+  root.dataset.mimoIntro=''
 
-  // Each M is one continuous folded stroke. The shoulders, I and O
-  // share the same stem weight, with slight overshoot on the round forms.
-  const M=new Path2D('M0 50V-30C0-54 31-60 41-38L60 4L79-38C89-60 120-54 120-30V50H91V-3L75 32C69 45 51 45 45 32L29-3V50Z')
-  const I=new Path2D('M0 50V-35A14.5 14.5 0 0 1 29-35V50Z')
-  const O=new Path2D()
-  O.arc(0,0,52,0,2*Math.PI)
-  O.moveTo(23,0)
-  O.arc(0,0,23,0,2*Math.PI,true)
-  const ox=148
-  const glyphs=[[M,-200,60],[I,-70,14.5],[M,-31,60],[O,ox,0]]
-  let unit,res,reach
-  function word(t,shape,release){
-    ctx.setTransform(res,0,0,res,mark.width/2,mark.height/2)
-    ctx.clearRect(-264,-100,528,200)
-    ctx.fillStyle=ink
-    for(let i=0;i<4;i++){
-      const [glyph,x,mid]=glyphs[i]
-      const a=clamp((t-46*i)/355)
-      if(!a)continue
-      const rise=1-(1-a)**3
-      ctx.save()
-      ctx.translate(x+mid,50*(1-rise))
-      ctx.scale(.76+.24*rise,rise)
-      ctx.translate(-mid,0)
-      ctx.globalAlpha=clamp(a*5)
-      if(i===3 && shape>0){
-        ctx.beginPath()
-        ctx.arc(0,0,52,0,Math.PI*2)
-        ctx.fill()
-        ctx.globalCompositeOperation='destination-out'
-        ctx.drawImage(cut,-40,-40,80,80)
-      }else ctx.fill(glyph)
-      ctx.restore()
+  // A single recessed word cut directly into the page. The opacity mask comes
+  // from a single shaped run so the i dot, stems and counters move as one.
+  function milledName(width,dark){
+    const ratio=Math.min(2.6,Math.max(1.66,devicePixelRatio),1450/width)
+    const tmp=document.createElement('canvas'),ctx=tmp.getContext('2d',{willReadFrequently:true})
+    function setFont(size){
+      ctx.font='655 '+size+'px Montserrat'
+      if('letterSpacing' in ctx)ctx.letterSpacing=(-.066*size)+'px'
+      ctx.textBaseline='alphabetic'
+      return ctx.measureText('Mimo')
     }
-    if(release){
-      // The same wave lifts the ink and opens the page from inside the O.
-      const r=release*445
-      const fade=ctx.createRadialGradient(ox,0,Math.max(0,r-76),ox,0,r+3)
-      fade.addColorStop(0,'#000')
-      fade.addColorStop(1,'transparent')
-      ctx.globalCompositeOperation='destination-out'
-      ctx.fillStyle=fade
-      ctx.fillRect(-210,-60,420,120)
-      ctx.globalCompositeOperation='source-over'
-    }
-  }
-
-  // A rounded equilateral prism in the coordinate system of GlassPointer.
-  // Precompute both signed distances once. Their interpolated surface
-  // gives us a matching aperture, normals and refraction on every frame.
-  const N=176, step=80/N
-  const cut=document.createElement('canvas')
-  cut.width=cut.height=lens.width=lens.height=N
-  const mask=cut.getContext('2d')
-  const hole=mask.createImageData(N,N), pixels=glass.createImageData(N,N)
-  const circle=new Float32Array(N*N),tri=new Float32Array(N*N)
-  const edge=new Float32Array(N*N)
-  const normals=[45,165,285].map(a=>[Math.cos(a*Math.PI/180),Math.sin(a*Math.PI/180)])
-  function prepare(){
-    for(let i=0;i<N*N;i++){
-      const x=(i%N+.5)*step-40,y=(Math.floor(i/N)+.5)*step-40
-      circle[i]=23-Math.hypot(x,y)
-      let furthest=-100,along
-      for(const [nx,ny] of normals){
-        const d=x*nx+y*ny
-        if(d>furthest){furthest=d;along=Math.abs(x*ny-y*nx)}
-      }
-      const a=furthest-11.8, b=along-11.8*Math.sqrt(3)
-      tri[i]=5.35-(b>0?Math.hypot(a,b):a)
-    }
-  }
-  let previous=-1
-  function surface(shape){
-    if(previous===shape)return
-    previous=shape
-    for(let i=0;i<N*N;i++){
-      const d=edge[i]=mix(circle[i],tri[i],shape)
-      hole.data[4*i+3]=255*clamp(.5+(d-.25)/step)
-    }
-    if(shape>0)mask.putImageData(hole,0,0)
-  }
-  // Trace back through a convex face into the actual wordmark. Only read
-  // the small patch behind the lens. Split the channels just at the bevel.
-  function polish(cx,scale,travel,shape,detach){
-    const out=pixels.data
-    const refract=travel<1 && cx>-250
-    const zoom=scale*res
-    const side=Math.ceil(zoom*80)
-    const sample=refract?ctx.getImageData(Math.round(mark.width/2+cx*res-side/2),
-      Math.round(mark.height/2-side/2),side,side).data:null
-    const shine=travel*1.8+shape*.9+detach*1.25
-    const lx=Math.cos(shine), ly=Math.sin(shine)
-    const bg=dark?13:248, fg=dark?246:17
-    for(let i=0;i<N*N;i++){
-      const d=edge[i],k=i*4
-      if(d<-.3){out[k+3]=0;continue}
-      const x=(i%N+.5)*step-40, y=(Math.floor(i/N)+.5)*step-40
-      const nx=(edge[i-1]-edge[i+1])/(2*step)
-      const ny=(edge[i-N]-edge[i+N])/(2*step)
-      const bend=1/(1+.05*d*d)
-      const bevel=1/(1+1.4*(d-1.5)**2)
-      const rim=1/(1+2.6*d*d)
-      const light=nx*lx+ny*ly
-      const glint=clamp((Math.abs(light)-.76)*4.2)
-      const band=clamp(1-Math.abs(x*.68+y*.73+17-15*travel+10*detach)/6)
-      const spec=clamp(.57*bevel+glint*bend*.8+band*band*.36)
-      const shade=clamp(.55*rim+.49*bend*(1-bevel)*(.8-.38*light))
-      const opacity=clamp(.047+.19*band+.98*bend+rim)
-      const tint=(nx*.65-ny*.35)
-      const background=sample?1-ease(travel,.92,1):0
-      const depth=bend*(8.7+2.1*bevel)
-      for(let c=0;c<3;c++){
-        let under=bg
-        if(sample){
-          const displacement=depth+(c-1)*bend*.92
-          const sx=Math.floor(side/2+zoom*(x*.81-nx*displacement))
-          const sy=Math.floor(side/2+zoom*(y*.81-ny*displacement))
-          under=mix(bg,fg,sample[4*(sy*side+sx)+3]/255)
+    let metrics=setFont(256)
+    const size=256*width*ratio/(metrics.actualBoundingBoxRight+metrics.actualBoundingBoxLeft)
+    metrics=setFont(size)
+    const padding=Math.ceil(size*.115)
+    const w=tmp.width=Math.ceil(metrics.actualBoundingBoxRight+metrics.actualBoundingBoxLeft)+padding*2
+    const h=tmp.height=Math.ceil(metrics.actualBoundingBoxAscent+metrics.actualBoundingBoxDescent)+padding*2
+    setFont(size)
+    ctx.fillStyle='#000'
+    ctx.fillText('Mimo',padding+metrics.actualBoundingBoxLeft,padding+metrics.actualBoundingBoxAscent)
+    const data=ctx.getImageData(0,0,w,h).data
+    const alpha=new Float32Array(w*h)
+    for(let i=0;i<alpha.length;i++)alpha[i]=data[i*4+3]/255
+    // Smooth height fields. Finite differences give the slope of both the
+    // polished lip and the curved shoulder. Soft occlusion stays in the cut.
+    function blur(r){
+      const b=new Float32Array(w*h),result=new Float32Array(w*h)
+      const norm=1/(2*r+1)
+      function pass(src,dst,n,m){
+        for(let j=0,off=0;j<m;j++,off+=n){
+          let sum=0
+          for(let i=0;i<r;i++)sum+=src[off+i]
+          for(let x=0;x<n;x++){
+            if(x+r<n)sum+=src[off+x+r]
+            if(x>r)sum-=src[off+x-r-1]
+            dst[x*m+j]=sum*norm
+          }
         }
-        const reflected=c===2?227:c===1?192+9*tint:183-24*tint
-        const base=mix(reflected,under,background)
-        out[k+c]=mix(mix(base,24+c*12,shade),255,spec)
       }
-      out[k+3]=255*clamp(.5+d/step)*mix(opacity,1,background)
+      for(let k=0;k<3;k++){pass(k?result:alpha,b,w,h);pass(b,result,h,w)}
+      return result
     }
-    glass.putImageData(pixels,0,0)
+    const inner=Math.max(1,Math.round(size*.004))
+    const bevel=Math.max(2,Math.round(size*.01))
+    const depth=Math.max(4,Math.round(size*.025))
+    const lip=blur(inner),side=blur(bevel),shade=blur(depth)
+    const dx=Math.round(depth*.46),dy=Math.round(depth*.82)
+    const body=document.createElement('canvas'),shine=document.createElement('canvas')
+    body.width=shine.width=w;body.height=shine.height=h
+    const tiles=[body,shine].map(n=>n.getContext('2d'))
+    const samples=tiles.map(c=>c.createImageData(w,h))
+    const base=samples[0].data, spec=samples[1].data
+    for(let y=depth;y<h-depth;y++){
+      for(let x=depth,i=y*w+x;x<w-depth;x++,i++){
+        const a=alpha[i],u=lip[i],f=side[i]
+        if(a===0&&f<.001)continue
+        const bx=.49*(side[i+bevel]-side[i-bevel])
+        const by=.855*(side[i+w*bevel]-side[i-w*bevel])
+        const slope=bx+by
+        const line=.49*(lip[i+inner]-lip[i-inner])+.855*(lip[i+w*inner]-lip[i-w*inner])
+        const shadow=1-shade[i-dx-w*dy]
+        const far=1-shade[i+dx+w*dy]
+        const bright=Math.max(0,-slope),dim=Math.max(0,slope)
+        const ridge=Math.max(0,-line)
+        const falloff=1-y/h
+        const floor=dark?24+8*falloff:219+8*falloff
+        const value=dark?
+          floor-38*shadow-10*far-51*dim+70*bright+47*ridge:
+          floor-96*shadow-13*far-52*dim+67*bright-49*line
+        // The lip of a recess reflects in the opposite direction to its wall.
+        const outer=dark?23+65*dim+61*Math.max(0,line):172+64*dim+21*Math.max(0,line)
+        const wall=(1-a)*Math.min(1,.68*f+1.46*u)
+        const opacity=a+wall
+        const tone=(a*value+wall*outer)/Math.max(.0001,opacity)
+        const k=i*4
+        base[k]=base[k+1]=base[k+2]=tone
+        base[k+3]=255*opacity
+        spec[k]=spec[k+1]=spec[k+2]=255
+        spec[k+3]=opacity*(dark?14+69*ridge+31*bright:9+31*bright)
+      }
+    }
+    tiles[0].putImageData(samples[0],0,0);tiles[1].putImageData(samples[1],0,0)
+    ctx.globalCompositeOperation='source-in'
+    ctx.fillStyle=dark?'#b0b0b3':'#525251'
+    ctx.fillRect(0,0,w,h)
+    return {body,shine,ink:tmp,width:w/ratio,height:h/ratio,pad:padding/ratio}
   }
 
-  let frame,timeout,app,point,dot,readyAt,last,time=0,prepared=false
-  const events=new AbortController()
-  const listen=(type,fn)=>window.addEventListener(type,fn,{signal:events.signal,passive:true})
-  function measure(){
-    const w=innerWidth,h=innerHeight
-    unit=Math.min(w*.66,Math.max(290,w*.30),480,h*.79)/400
-    res=Math.max(1.5,Math.min(3,unit*devicePixelRatio*1.4))
-    mark.width=Math.round(528*res)
-    mark.height=Math.round(200*res)
-    mark.style.width=528*unit+'px'
-    mark.style.height=200*unit+'px'
-    layer.style.setProperty('--origin',w/2+ox*unit+'px')
-    reach=Math.hypot(w/2+ox*unit,h/2)
-    measureTarget()
+  const impressionCache=new Map()
+  function impression(layer){
+    const W=layer.clientWidth,H=layer.clientHeight,dark=night()
+    const wordWidth=Math.round(Math.min(H*.6,Math.max(Math.min(W*.57,285),W*.296),568))
+    const key=[wordWidth,dark,devicePixelRatio].join('-')
+    let mark=impressionCache.get(key)
+    if(!mark){
+      mark=milledName(wordWidth,dark)
+      if(impressionCache.size>=4)impressionCache.delete(impressionCache.keys().next().value)
+      impressionCache.set(key,mark)
+    }
+    const wrap=el('div','mi-surface',layer)
+    layer.style.background='transparent'
+    const backdrop=el('div','mi-ambient',wrap)
+    backdrop.style.background='var(--paper)'
+    layer.style.opacity='1'
+    const halo=el('div','mi-ambient',wrap)
+    halo.style.background=dark?
+      'radial-gradient(ellipse 70% 75% at 44% 37%,#252525 0%,#181818 33%,transparent 86%)':
+      'radial-gradient(ellipse 72% 75% at 48% 36%,#f0f0f0 0%,#f6f6f6 38%,transparent 92%)'
+    // Blend the two renderings over transparency so the name stays equally
+    // bright at the midpoint of the canvas-to-type handoff.
+    const transition=el('div','mi-transition',wrap)
+    const name=el('div','mi-name',transition)
+    name.style.width=mark.width+'px'
+    name.style.height=mark.height+'px'
+    name.style.top=(H*.496-Math.min(21,H*.024))+'px'
+    name.append(mark.body,mark.shine,mark.ink)
+    const meter=el('div','mi-count',wrap)
+    meter.style.top=(H*.496-Math.min(21,H*.024)+mark.height*.5-mark.pad+Math.min(45,Math.max(23,wordWidth*.087)))+'px'
+    const count=el('span','',meter)
+    count.textContent='0'
+    const suffix=el('span','',meter)
+    suffix.textContent='%'
+    const startX=W*.5,startY=H*.496-Math.min(21,H*.024)
+    let previous=-1,end,targets
+    function measure(){
+      const hello=$('#portfolio .hello')
+      if(!hello)return
+      const slots=[...hello.querySelectorAll('span[lang]')]
+      const visible=s=>{
+        const style=getComputedStyle(s)
+        return style.visibility==='hidden'||style.display==='none'?-1:parseFloat(style.opacity)
+      }
+      const slot=slots.sort((a,b)=>visible(b)-visible(a))[0]
+      if(!slot)return
+      const node=slot.firstChild
+      if(!node||node.nodeType!==3)return
+      const at=node.data.indexOf('Mimo')
+      if(at<0)return
+      // Align with a live range rather than a fixed percentage of the hero.
+      // The visitor's language selection and the greeting's baseline survive.
+      const r=document.createRange()
+      r.setStart(node,at);r.setEnd(node,at+4)
+      const word=r.getBoundingClientRect(),line=slot.getBoundingClientRect()
+      if(!word.width||!line.width)return
+      const look=getComputedStyle(slot)
+      const copy=el('span','mi-salutation',transition)
+      copy.lang=slot.lang
+      copy.textContent=node.data
+      for(const prop of ['fontFamily','fontWeight','fontSize','letterSpacing','lineHeight','color','fontKerning','fontFeatureSettings']){
+        copy.style[prop]=look[prop]
+      }
+      const cx=word.left+word.width*.5,cy=word.top+word.height*.5
+      const originX=cx-line.left,originY=cy-line.top
+      Object.assign(copy.style,{position:'absolute',whiteSpace:'nowrap',left:line.left+'px',top:line.top+'px',
+        transformOrigin:originX+'px '+originY+'px',height:line.height+'px',width:line.width+'px'})
+      const x1=word.left-line.left-.4,x2=word.right-line.left+.1
+      const opt=document.createElement('canvas').getContext('2d')
+      opt.font=look.fontWeight+' '+look.fontSize+' Montserrat'
+      if('letterSpacing'in opt)opt.letterSpacing=look.letterSpacing
+      const glyph=opt.measureText('Mimo')
+      end={x:cx,y:cy,x1,x2,copy,
+        footprint:Math.max(1,glyph.actualBoundingBoxLeft+glyph.actualBoundingBoxRight)}
+      // When a replay coincides with the automatic language crossfade, give the
+      // visible greeting another reading interval before resuming its cycle.
+      if(!$('#portfolio').dataset.chosenLanguage){
+        for(const s of slots)for(const anim of s.getAnimations()){
+          if(anim.animationName==='greet')anim.currentTime=slot.lang==='zh-CN'?5200:0
+        }
+      }
+      targets=[
+        ['.mast',.68,.924,-6],
+        ['.opening h1 span:first-child',.773,.939,17],
+        ['.opening h1 span+span',.795,.962,18],
+        ['.opening .statement',.784,.965,12],
+        ['#work .plates',.739,.991,Math.max(18,Math.min(38,H*.043))]
+      ].map(([selector,beg,last,offset])=>{
+        const item=$(selector)
+        if(!item)return null
+        return {item,beg,last,offset,opacity:item.style.opacity,transform:item.style.transform}
+      }).filter(Boolean)
+    }
+    function curve(p){
+      // Cubic bezier (.42,0,.2,1). Long deceleration through the last few pixels.
+      let a=0,b=1
+      if(p<=0||p>=1)return limit(p)
+      for(let k=0;k<14;k++){
+        const t=(a+b)/2,q=1-t
+        if(1.26*q*q*t+.6*q*t*t+t*t*t<p)a=t
+        else b=t
+      }
+      return soft((a+b)/2)
+    }
+    function draw(p){
+      const advance=limit(p/.567)
+      const value=advance===1?100:Math.floor(100*(advance+.039*Math.sin(advance*Math.PI*2)))
+      if(value!==previous){count.textContent=String(value);previous=value}
+      const depth=out(-.068,.274,p)
+      const enter=curve(step(.609,.947,p))
+      const lift=smooth(.587,.746,p)
+      const transfer=smooth(.784,.862,p)
+      if(!end&&p>.552)measure()
+      let x=0,y=0,scale=.986+.014*depth
+      mark.ink.style.opacity=lift
+      mark.shine.style.opacity=1-lift
+      meter.style.opacity=(.52+.48*depth)*(1-smooth(.604,.681,p))
+      meter.style.transform='translate(-50%,'+(-6*smooth(.604,.681,p))+'px)'
+      halo.style.opacity=(.77+.23*depth)*(1-smooth(.592,.828,p))
+      const edge=156*smooth(.05,.677,p)-28
+      const beam='linear-gradient(108deg,transparent '+(edge-26)+'%,#000 '+edge+'%,transparent '+(edge+26)+'%)'
+      mark.shine.style.webkitMaskImage=beam;mark.shine.style.maskImage=beam
+      if(end){
+        const arc=4*enter*(1-enter)
+        // Lift off the baseline before crossing the title, without an overshoot.
+        x=(end.x-startX)*enter
+        y=(end.y-startY)*enter-arc*Math.min(Math.abs(end.y-startY)*.205,H*.049)
+        const shrink=1-(1-enter)**1.36
+        scale=mix(scale,end.footprint/wordWidth,shrink)
+        const factor=wordWidth*scale/end.footprint
+        const line=end.copy
+        line.style.transform='translate3d('+(startX+x-end.x)+'px,'+(startY+y-end.y)+'px,0) scale('+factor+')'
+        line.style.opacity=transfer
+        const prefix=smooth(.863,.963,p)
+        if(prefix<1){
+          const muted='rgba(0,0,0,'+prefix+')'
+          const mask='linear-gradient(90deg,'+muted+' '+end.x1+'px,#000 '+end.x1+'px,#000 '+end.x2+'px,'+muted+' '+end.x2+'px)'
+          line.style.maskImage=mask;line.style.webkitMaskImage=mask
+        }else{line.style.maskImage='none';line.style.webkitMaskImage='none'}
+        for(const {item,beg,last,offset} of targets){
+          const shown=out(beg,last,p)
+          item.style.opacity=smooth(beg,last-.03,p)
+          item.style.transform=shown===1?'none':'translate3d(0,'+(offset*(1-shown))+'px,0)'
+        }
+      }
+      name.style.opacity=(.24+.76*depth)*(1-(end?transfer:smooth(.736,.9,p)))
+      name.style.transform='translate(-50%,-50%) translate3d('+x+'px,'+y+'px,0) scale('+scale+')'
+      backdrop.style.opacity=1-smooth(.604,.862,p)
+      layer.style.opacity=1
+    }
+    function dispose(){
+      for(const target of targets||[]){
+        target.item.style.opacity=target.opacity
+        target.item.style.transform=target.transform
+      }
+    }
+    return {draw,dispose,duration:2050}
   }
-  function reveal(){
-    if(layer.style.pointerEvents)return
-    layer.style.pointerEvents='none'
+
+  // Let the name form while the page mounts. Hold the final few percent
+  // for the actual greeting fonts and decoded covers, never for case videos.
+  const events=new AbortController()
+  const listen=(target,type,fn)=>target.addEventListener(type,fn,{passive:true,signal:events.signal})
+  let scene,frame,deadline,assetDeadline,last,cap=.27,progress=0
+  let mounted=false,closed=false,fast=returning,resize=false
+  function close(){
+    if(closed)return
+    closed=true
+    cancelAnimationFrame(frame)
+    clearTimeout(deadline)
+    clearTimeout(assetDeadline)
+    events.abort()
+    scene?.dispose()
+    impressionCache.clear()
+    layer.remove()
+    delete root.dataset.mimoIntro
+    if(mounted)try{sessionStorage.setItem(key,'1')}catch{}
     window.dispatchEvent(new Event('mimo-reveal'))
   }
-  function close(){
-    cancelAnimationFrame(frame)
-    clearTimeout(timeout)
-    events.abort()
-    reveal()
-    layer.remove()
-    if(app)try{sessionStorage.setItem(key,'1')}catch{}
-  }
-  function iris(p){
-    const r=p*(reach+180)
-    const clear=Math.max(0,r-170)
-    const aperture='radial-gradient(circle at var(--origin) 50%,transparent '+clear+'px,#000 '+(r+2)+'px)'
-    veil.style.maskImage=aperture
-    veil.style.webkitMaskImage=aperture
-    for(const [key,value] of [['clear',clear],['rim',r-88],['shine',r-67],['edge',r+1]]){
-      halo.style.setProperty('--'+key,Math.max(0,value)+'px')
-    }
-    halo.style.opacity=clamp(p*10)*(1-p)*(dark ? .38 : .76)
-  }
-  // Cross the final distance continuously, even if the first mouse event
-  // arrives midway through the flight to the title's full stop.
-  let destination,previousTime=0
-  function draw(t){
-    const travel=ease(t,535,1230),shape=ease(t,1220,1520)
-    const release=ease(t,1690,2060),fly=ease(t,1830,2340)
-    if(t>=530 && !prepared){prepare();prepared=true}
-    if(prepared)surface(shape)
-    if(t<2070)word(t,shape,release)
-    else mark.style.visibility='hidden'
-    if(t<530)return
-    const cx=mix(-242,ox,travel)
-    const scale=1+.78*(1-ease(travel,.75,1))
-    if(t>=1720 && !layer.style.pointerEvents){
-      measureTarget()
-      reveal()
-    }
-    if(t>=1720)iris(ease(t,1720,2320))
-    const cursor=point && app?.hasAttribute('data-optic')
-    let x=cx*unit,y=0,size=scale*unit
-    if(t>=1720){
-      if(t<2220)layer.classList.toggle('to-dot',!cursor)
-      const target=(cursor?point:dot)||[innerWidth/2,innerHeight/2]
-      const follow=1-Math.exp(-Math.max(0,t-previousTime)/mix(52,2,ease(t,2110,2330)))
-      previousTime=t
-      if(!destination)destination=target
-      else destination=target.map((v,i)=>mix(destination[i],v,follow))
-      const kind=app?.querySelector('.optic')?.dataset.kind
-      const end=cursor?({art:1.07,link:.52,film:.305}[kind]||.365):.096
-      const arc=Math.sin(fly*Math.PI)
-      x=mix(x,destination[0]-innerWidth/2,fly)+(innerWidth<=740?24:0)*arc
-      y=(destination[1]-innerHeight/2)*fly+(innerWidth<=740?-12:22)*arc
-      size=mix(unit+(.42*arc),end,fly)
-    }
-    lens.style.transform='translate('+x+'px,'+y+'px) scale('+size+')'
-    lens.style.opacity=ease(t,530,670)*(1-ease(t,cursor?2330:2220,2360))
-    polish(cx,scale,travel,shape,fly)
-  }
-  function measureTarget(){
-    const period=app?.querySelector('.opening .period')?.getBoundingClientRect()
-    if(period)dot=[period.left+period.width/2,period.top+period.height*.75]
+  function watchHero(){
+    const plates=$('#work .plates')
+    if(!plates||!$('#portfolio .hello span[lang]'))return
+    mounted=true
+    cap=.336
+    const covers=[...plates.querySelectorAll('.work-cover')]
+    let decoded=0
+    const images=covers.map(async node=>{
+      const src=node.style.getPropertyValue('--spine').trim().replace(/^url\(["']?/,'').replace(/["']?\)$/,'')
+      if(src){
+        const img=new Image()
+        img.src=src
+        if(img.decode)await img.decode().catch(()=>{})
+      }
+      cap=Math.max(cap,.336+.216*(++decoded/covers.length))
+    })
+    // One unavailable cover must never trap a visitor behind the opening.
+    assetDeadline=setTimeout(()=>{cap=1},3500)
+    Promise.all([...images,document.fonts.ready]).then(()=>{cap=1})
   }
   function tick(now){
-    if(scrollY>2||motion.matches)return close()
-    time+=Math.min(72,now-(last??now))
-    last=now
-    if(!app){
-      app=document.querySelector('#portfolio .cover')?.closest('#portfolio')
-      if(app){readyAt=time;measureTarget()}
-    }
-    if(brief){
-      if(app)reveal()
-      layer.style.opacity=app?1-ease(time-readyAt,0,280):1
-      if(app&&time-readyAt>=280)return close()
-    }else{
-      // On slow connections wait with the full name, never half a letter.
-      const t=app?time-Math.max(0,readyAt-530):Math.min(530,time)
-      draw(t)
-      if(t>=2360)return close()
-    }
-    frame=requestAnimationFrame(tick)
+    if(closed)return
+    if(scrollY>2||motion.matches||location.hash)return close()
+    try{
+      if(!mounted)watchHero()
+      if(scene){
+        if(resize){
+          resize=false
+          scene.dispose()
+          layer.querySelector('.mi-surface')?.remove()
+          scene=impression(layer)
+        }
+        const dt=Math.min(64,now-(last??now))
+        last=now
+        const rate=fast?(progress<.567?6:1.55):1
+        progress=Math.min(cap,progress+dt*rate/scene.duration)
+        if(progress>=1)return close()
+        scene.draw(progress)
+      }
+      frame=requestAnimationFrame(tick)
+    }catch(error){close();console.warn('Opening skipped',error)}
   }
-  document.body.append(layer)
-  measure()
-  if(brief){word(560,0,0);lens.hidden=true}
-  listen('resize',()=>{measure();if(brief)word(560,0,0)})
-  const track=e=>{if(e.pointerType==='mouse')point=[e.clientX,e.clientY]}
-  listen('pointermove',track)
-  listen('pointerover',track)
-  listen('pointerout',e=>{if(!e.relatedTarget)point=null})
-  for(const event of ['keydown','pointerdown','wheel','hashchange','pagehide'])listen(event,close)
-  timeout=setTimeout(close,8000)
+  // A tap shortens the wait but keeps the landing. A navigation gesture
+  // immediately yields to the page, including back/forward and deep links.
+  listen(layer,'click',()=>{fast=true})
+  listen(window,'resize',()=>{if(scene)resize=true})
+  listen(document,'visibilitychange',()=>{last=undefined})
+  listen(motion,'change',close)
+  for(const type of ['keydown','wheel','touchmove','hashchange','pagehide'])listen(window,type,close)
+  deadline=setTimeout(close,8000)
   frame=requestAnimationFrame(tick)
+  async function loadWord(){
+    // In development the stylesheet arrives with the app. Do not cache a
+    // fallback face if the browser has not registered Montserrat yet.
+    const load=()=>document.fonts.load('655 100px Montserrat','Mimo0123456789%')
+    let faces=await load()
+    if(!faces.length&&document.readyState==='loading'){
+      await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}))
+      faces=await load()
+    }
+    if(closed)return
+    if(!faces.length)return close()
+    scene=impression(layer)
+    scene.draw(0)
+  }
+  loadWord().catch(close)
 })()
-
 </script>
     <script id="collection" type="application/json">null</script>
     <script id="film-data" type="application/json">null</script>
